@@ -289,7 +289,7 @@ function handleKey(e) {
       return;
     }
     if (e.key === "Tab") {
-      const list = all("button:not(:disabled),select,input", $("nav")).filter(
+      const list = all("a[href],button:not(:disabled),select,input", $("nav")).filter(
         (n) => n.getClientRects().length,
       );
       if (e.target === list.at(-1) && !e.shiftKey) {
