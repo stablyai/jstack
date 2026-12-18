@@ -59,6 +59,13 @@ def build(folder):
         rows.append(dict(id=key, title=item["title"], caption=item["caption"], topic=topic,
                          pair=pair, priority="p0" if item["type"] == "fix" else "p1"))
 
+        for field in ("confidence", "risk"):
+            if field in item:
+                value = item[field]
+                if type(value) is not int or not 0 <= value <= 100:
+                    raise ValueError(f"{key} needs an integer {field} from 0 to 100")
+                rows[-1][field] = value
+
     data = dict(rows=rows, topics=[(v, k) for k, v in topics.items()])
     digest = hashlib.sha256(payload(data).encode()).hexdigest()
     data["key"] = digest

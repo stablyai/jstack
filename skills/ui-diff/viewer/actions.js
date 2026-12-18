@@ -62,6 +62,8 @@ function reportObject() {
       title: r.title,
       area: topics.get(r.topic),
       priority: r.priority,
+      confidence: r.confidence,
+      risk: r.risk,
       ...entry(r.id),
     })),
     unreviewed: DATA.rows.filter((r) => choice(r.id) === "open").map((r) => r.id),
@@ -89,7 +91,10 @@ function reportText() {
     if (!records.length) continue;
     lines.push("", "## " + (state === "open" ? "Notes without a decision" : decisions[state][0]));
     for (const r of records) {
-      lines.push("- " + r.id + " · " + r.title);
+      const scores = Object.entries(estimates)
+        .filter(([key]) => r[key] !== undefined)
+        .map(([key, label]) => label + " " + r[key] + "%");
+      lines.push(["- " + r.id, r.title, ...scores].join(" · "));
       if (filled(r.id)) lines.push("  " + entry(r.id).note.trim().replaceAll("\n", "\n  "));
     }
   }

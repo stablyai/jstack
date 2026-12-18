@@ -48,7 +48,7 @@ export function build(folder) {
     if ([0, 1].some((i) => images[pair[0]][i] !== images[pair[1]][i]))
       throw Error(id + " needs matching screenshot dimensions");
     if (!areas.has(area)) areas.set(area, String(areas.size));
-    return {
+    const row = {
       id,
       title,
       caption,
@@ -56,6 +56,14 @@ export function build(folder) {
       pair,
       priority: type === "fix" ? "p0" : "p1",
     };
+    for (const field of ["confidence", "risk"]) {
+      if (!Object.hasOwn(item, field)) continue;
+      const value = item[field];
+      if (!Number.isInteger(value) || value < 0 || value > 100)
+        throw Error(id + " needs an integer " + field + " from 0 to 100");
+      row[field] = value;
+    }
+    return row;
   });
   const data = { rows, topics: Array.from(areas, ([name, id]) => [id, name]) };
   const digest = sha(payload(data));

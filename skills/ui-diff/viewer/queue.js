@@ -216,6 +216,35 @@ function navigate(id, { focus = false, preserve = false } = {}) {
   }
   selectRow(id, focus);
 }
+const estimates = { confidence: "AI confidence", risk: "Regression risk" };
+
+function showEstimates(row) {
+  const container = $("estimates");
+  container.replaceChildren();
+  for (const [key, label] of Object.entries(estimates)) {
+    const value = row[key];
+    if (value === undefined) continue;
+    const group = document.createElement("span");
+    const meter = document.createElement("span");
+    group.className = "estimate";
+    group.title = key === "confidence"
+      ? "AI confidence that the new design improves this flow"
+      : "AI estimate of the risk of breaking other flows";
+    meter.className = "meter " + key;
+    meter.setAttribute("role", "meter");
+    meter.setAttribute("aria-label", label);
+    meter.setAttribute("aria-valuenow", value);
+    meter.setAttribute("aria-valuemin", 0);
+    meter.setAttribute("aria-valuemax", 100);
+    const fill = document.createElement("span");
+    fill.style.width = value + "%";
+    meter.append(fill);
+    group.append(label, meter, value + "%");
+    container.append(group);
+  }
+  show(container, container.childElementCount > 0);
+}
+
 function selectRow(id, focus = false) {
   const r = byId.get(id),
     changed = id !== active;
@@ -237,6 +266,7 @@ function selectRow(id, focus = false) {
   $("wide-title").textContent = r.title;
   $("wide-id").textContent = id;
   $("caption").textContent = r.caption;
+  showEstimates(r);
   if (changed || !view) {
     fitWidth = false;
     zoom = 0;
