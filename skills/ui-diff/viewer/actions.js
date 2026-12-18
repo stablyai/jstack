@@ -73,7 +73,7 @@ function download() {
     new Blob([JSON.stringify(reportObject(), null, 2) + "\n"], { type: "application/json" }),
   );
   a.href = file;
-  a.download = "ui-review-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.download = "ui-diff-" + new Date().toISOString().slice(0, 10) + ".json";
   (hasDialog() ? $("dialog") : document.body).append(a);
   a.click();
   a.remove();

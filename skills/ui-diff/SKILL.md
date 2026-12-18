@@ -1,5 +1,5 @@
 ---
-name: ui-review
+name: ui-diff
 description: Build a local before-and-after screenshot review for UI changes, or apply its selected fixes. Use when the user wants to compare designs, triage visual bugs or approve changes individually.
 ---
 
