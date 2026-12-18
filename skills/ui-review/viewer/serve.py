@@ -2,6 +2,7 @@
 """Serve the review and its revisioned decisions on loopback only."""
 
 import argparse
+from contextlib import contextmanager, nullcontext
 import json
 import os
 import re
@@ -79,15 +80,19 @@ def read_saved(path, ids):
     return snapshot(raw, ids), raw
 
 
+@contextmanager
+def write_lock():
+    # Node and Python must serialize the revision check and both file replacements.
+    lock = ROOT / ".decisions.lock"
+    lock.mkdir(mode=0o700)
+    try:
+        yield
+    finally:
+        lock.rmdir()
+
+
 def decisions(ids, submitted):
-    with LOCK, KEY.open("r+b") as key:
-        # Separate launches on different ports still share one decisions file.
-        if os.name == "posix":
-            import fcntl
-            fcntl.flock(key, fcntl.LOCK_EX)
-        elif os.name == "nt":
-            import msvcrt
-            msvcrt.locking(key.fileno(), msvcrt.LK_LOCK, 1)
+    with LOCK, write_lock() if submitted is not None else nullcontext():
         try:
             current, raw = read_saved(CURRENT, ids)
         except FileNotFoundError:
@@ -174,6 +179,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(400)
         try:
             status, body = decisions(ids, submitted)
+        except FileExistsError:
+            return self.send_error(503)
         except (ValueError, RecursionError, OSError):
             return self.send_error(500)
         self.reply(status, body)
